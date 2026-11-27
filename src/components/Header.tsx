@@ -1,10 +1,9 @@
 "use client";
 import React, { useState } from 'react';
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'motion/react';
-import { Github, Terminal, Layers, Heart, Download, Menu, X, Info } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Bell } from 'lucide-react';
 import Link from 'next/link';
 import { ShonenXIcon } from './ShonenXIcon';
-import { DiscordIcon } from './DiscordIcon';
 import { useRemoteConfig } from '../hooks/useRemoteConfig';
 import { openAnnouncements } from '../lib/events';
 
@@ -17,7 +16,7 @@ export function Header() {
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() || 0;
-    if (latest > previous && latest > 150) {
+    if (latest > previous && latest > 120) {
       setHidden(true);
       setIsMobileMenuOpen(false);
     } else {
@@ -27,89 +26,78 @@ export function Header() {
 
   return (
     <>
-      <motion.header 
+      <motion.header
         variants={{
           visible: { y: 0, opacity: 1 },
           hidden: { y: "-100%", opacity: 0 }
         }}
         initial="visible"
         animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-black/60 backdrop-blur-xl"
+        transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+        className="fixed top-0 left-0 right-0 z-50 bg-surface focus-within:!translate-y-0 focus-within:!opacity-100"
       >
-        <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
-          <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
-            <motion.div 
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-3 cursor-pointer"
-            >
-              <div className="w-8 h-8 flex items-center justify-center">
-                <ShonenXIcon className="w-full h-full" />
-              </div>
-              <span className="font-display font-bold text-xl tracking-tight hidden sm:block">
-                SHONEN<span className="text-shonen-red">X</span>
-              </span>
-            </motion.div>
+        <div className="max-w-[1440px] mx-auto px-5 md:px-12 h-16 flex items-center justify-between">
+          <Link
+            href="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-2.5"
+          >
+            <ShonenXIcon className="w-6 h-6" />
+            <span className="font-display font-bold text-base tracking-tight text-on-surface">
+              Shonen<span className="text-shonen-red">X</span>
+            </span>
           </Link>
 
-          <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-wider text-neutral-400">
-            <div className="hidden md:flex items-center gap-6">
-              <Link href="/formats">
-                <motion.div whileHover={{ y: -2, color: '#fff' }} className="flex items-center gap-2 transition-colors cursor-pointer"><Layers size={14} /> Formats</motion.div>
-              </Link>
-              <motion.a whileHover={{ y: -2, color: '#fff' }} href="/#features" className="flex items-center gap-2 transition-colors cursor-pointer"><Layers size={14} /> Features</motion.a>
-              <motion.a whileHover={{ y: -2, color: '#fff' }} href="/#disclaimer" className="flex items-center gap-2 transition-colors cursor-pointer"><Terminal size={14} /> Legal</motion.a>
-              <Link href="/changelogs">
-                <motion.div whileHover={{ y: -2, color: '#fff' }} className="flex items-center gap-2 transition-colors cursor-pointer"><Terminal size={14} /> Changelogs</motion.div>
-              </Link>
-              <motion.a whileHover={{ y: -2, color: '#fff' }} href="https://discord.gg/uJyXZYSmH4" target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors cursor-pointer"><DiscordIcon size={14} /> Discord</motion.a>
-              <motion.a whileHover={{ y: -2, color: '#fff' }} href="https://github.com/roshancodespace/ShonenX" target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors cursor-pointer"><Github size={14} /> Source</motion.a>
-              <motion.a whileHover={{ y: -2, color: '#ff3333' }} href="https://github.com/roshancodespace/ShonenX" target="_blank" rel="noreferrer" className="flex items-center gap-2 transition-colors cursor-pointer group"><Heart size={14} className="group-hover:animate-pulse" /> Sponsor</motion.a>
-            </div>
-            
-            <div className="h-4 w-px bg-white/10 hidden md:block"></div>
-            
-            <div className="flex items-center gap-3 text-white">
-              {hasAnnouncements && (
-                <button 
-                  onClick={openAnnouncements}
-                  className="relative flex items-center justify-center p-2 text-white hover:text-shonen-red transition-colors hidden md:flex"
-                  title="View Announcements"
-                >
-                  <Info size={20} />
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-shonen-red rounded-full animate-pulse border border-black shadow-[0_0_8px_rgba(255,51,51,1)]"></span>
-                </button>
-              )}
-              
-              <motion.a 
-                whileHover={{ scale: 1.05, backgroundColor: '#ffffff' }}
-                whileTap={{ scale: 0.95 }}
-                href="/#download" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-2 bg-shonen-red text-black px-4 py-2 font-bold transition-colors shadow-[0_0_15px_rgba(255,51,51,0.4)] hover:shadow-[0_0_20px_rgba(255,255,255,0.6)]"
-              >
-                <Download size={16} />
-                <span className="hidden sm:inline">DOWNLOAD</span>
-              </motion.a>
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider text-on-surface-variant">
+            <a href="/#features" className="hover:text-on-surface transition-colors">
+              Features
+            </a>
+            <Link href="/formats" className="hover:text-on-surface transition-colors">
+              Formats
+            </Link>
+            <Link href="/changelogs" className="hover:text-on-surface transition-colors">
+              Changelogs
+            </Link>
+            <a
+              href="https://github.com/roshancodespace/ShonenX"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:text-on-surface transition-colors"
+            >
+              GitHub <ArrowUpRight size={12} />
+            </a>
+          </nav>
 
-              <button 
-                className="md:hidden flex items-center justify-center p-2 text-white hover:text-shonen-red transition-colors"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle Navigation"
+          <div className="flex items-center gap-2">
+            {hasAnnouncements && (
+              <button
+                type="button"
+                onClick={openAnnouncements}
+                className="relative flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface hover:bg-surface-high transition-colors"
+                aria-label="View announcements"
               >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                <Bell size={15} />
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-shonen-red rounded-full" />
               </button>
-              {hasAnnouncements && (
-                <button 
-                  onClick={() => { openAnnouncements(); setIsMobileMenuOpen(false); }}
-                  className="md:hidden relative flex items-center justify-center p-2 text-white hover:text-shonen-red transition-colors"
-                >
-                  <Info size={24} />
-                  <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-shonen-red rounded-full animate-pulse border-2 border-black shadow-[0_0_8px_rgba(255,51,51,1)]"></span>
-                </button>
-              )}
-            </div>
+            )}
+
+            <a
+              href="/#download"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="inline-flex items-center rounded-full bg-on-surface text-surface px-5 py-2 text-xs font-semibold tracking-wide hover:bg-shonen-red hover:text-black transition-colors"
+            >
+              Download
+            </a>
+
+            <button
+              type="button"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
           </div>
         </div>
       </motion.header>
@@ -117,67 +105,58 @@ export function Header() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl pt-24 px-6 md:hidden flex flex-col font-mono text-sm uppercase tracking-wider overflow-y-auto"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+            className="fixed inset-0 z-40 bg-surface pt-24 px-6 md:hidden flex flex-col gap-1 overflow-y-auto"
           >
-            <div className="flex flex-col gap-2 text-neutral-300 pb-12">
-              <Link 
-                href="/formats" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
-              >
-                <Layers size={16} className="text-shonen-red" /> Formats
-              </Link>
-              <a 
-                href="/#features" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
-              >
-                <Layers size={16} className="text-shonen-red" /> Features
-              </a>
-              <a 
-                href="/#disclaimer" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
-              >
-                <Terminal size={16} className="text-shonen-red" /> Legal
-              </a>
-              <Link 
-                href="/changelogs" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
-              >
-                <Terminal size={16} className="text-shonen-red" /> Changelogs
-              </Link>
-              <a 
-                href="https://discord.gg/uJyXZYSmH4" 
-                target="_blank" 
+            <a
+              href="/#features"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-4 font-display text-2xl font-semibold text-on-surface"
+            >
+              Features
+            </a>
+            <Link
+              href="/formats"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-4 font-display text-2xl font-semibold text-on-surface"
+            >
+              Formats
+            </Link>
+            <Link
+              href="/changelogs"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-4 font-display text-2xl font-semibold text-on-surface"
+            >
+              Changelogs
+            </Link>
+            <a
+              href="/#disclaimer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-4 font-display text-2xl font-semibold text-on-surface"
+            >
+              Legal
+            </a>
+            <div className="flex gap-3 mt-6">
+              <a
+                href="https://discord.gg/uJyXZYSmH4"
+                target="_blank"
                 rel="noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
+                className="flex-1 py-3 rounded-full bg-surface-container text-center text-xs font-mono uppercase text-on-surface"
               >
-                <DiscordIcon size={16} className="text-shonen-red" /> Discord
+                Discord
               </a>
-              <a 
-                href="https://github.com/roshancodespace/ShonenX" 
-                target="_blank" 
+              <a
+                href="https://github.com/roshancodespace/ShonenX"
+                target="_blank"
                 rel="noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
+                className="flex-1 py-3 rounded-full bg-surface-container text-center text-xs font-mono uppercase text-on-surface"
               >
-                <Github size={16} className="text-shonen-red" /> Source Code
-              </a>
-              <a 
-                href="https://github.com/roshancodespace/ShonenX" 
-                target="_blank" 
-                rel="noreferrer"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 py-4 border-b border-white/10 hover:text-white hover:border-shonen-red transition-colors"
-              >
-                <Heart size={16} className="text-shonen-red animate-pulse" /> Sponsor Project
+                GitHub
               </a>
             </div>
           </motion.div>

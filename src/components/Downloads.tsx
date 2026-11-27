@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Smartphone, Monitor, Download, Terminal, HardDrive, Loader2, Check, Copy, AlertTriangle } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Smartphone, Monitor, HardDrive, Download, Terminal, Loader2, Check, Copy, AlertTriangle } from 'lucide-react';
 import { usePlatformDetect } from '../hooks/usePlatformDetect';
 import { fetchWithCache } from '../lib/fetchWithCache';
 import { useRemoteConfig } from '../hooks/useRemoteConfig';
@@ -21,13 +21,23 @@ interface Release {
   assets: ReleaseAsset[];
 }
 
+type OSKey = 'android' | 'windows' | 'linux';
+
 export function Downloads() {
   const { platform } = usePlatformDetect();
+  const shouldReduceMotion = useReducedMotion();
   const config = useRemoteConfig();
   const [releases, setReleases] = useState<Release[]>([]);
   const [loading, setLoading] = useState(true);
   const [usePrerelease, setUsePrerelease] = useState(false);
+  const [selectedOS, setSelectedOS] = useState<OSKey>('android');
   const [copiedScript, setCopiedScript] = useState(false);
+
+  useEffect(() => {
+    if (platform === 'windows' || platform === 'linux' || platform === 'android') {
+      setSelectedOS(platform);
+    }
+  }, [platform]);
 
   useEffect(() => {
     fetchWithCache('https://api.github.com/repos/Darkx-dev/ShonenX/releases')
@@ -45,35 +55,27 @@ export function Downloads() {
 
   const stableReleases = releases.filter(r => !r.prerelease);
   const preReleases = releases.filter(r => r.prerelease);
-  
+
   const latestStable = stableReleases[0];
   const latestPre = preReleases[0];
   const isPrereleaseNewer = latestPre && latestStable && new Date(latestPre.published_at) > new Date(latestStable.published_at);
 
   const targetRelease = usePrerelease ? (latestPre || latestStable) : (latestStable || releases[0]);
-  const currentVersion = targetRelease?.tag_name || 'Loading...';
+  const currentVersion = targetRelease?.tag_name || '—';
+  const publishedDate = targetRelease?.published_at
+    ? new Date(targetRelease.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
 
-  const totalDownloads = releases.reduce((acc, release) => acc + (release.assets || []).reduce((sum, asset) => sum + (asset.download_count || 0), 0), 0);
-
-  const formatDownloads = (count: number) => {
-    if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
-    if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
-    return count.toString();
-  };
-
-  // Asset parsers
   const androidAssets = targetRelease?.assets?.filter(a => a.name.endsWith('.apk')) || [];
   const arm64 = androidAssets.find(a => a.name.includes('arm64-v8a'));
   const armv7 = androidAssets.find(a => a.name.includes('armeabi-v7a'));
   const x86 = androidAssets.find(a => a.name.includes('x86_64'));
 
-  // Fallback to match any executable if Setup variants are missing
   const winExe = targetRelease?.assets?.find(a => a.name.endsWith('.exe'));
   const winZip = targetRelease?.assets?.find(a => a.name.endsWith('.zip') && a.name.includes('Portable'));
 
-  // Broad search matching any zip containing "linux"
-  const linuxBundle = targetRelease?.assets?.find(a => 
-    a.name.toLowerCase().endsWith('.zip') && a.name.toLowerCase().includes('linux')
+  const linuxBundle = targetRelease?.assets?.find(
+    a => a.name.toLowerCase().endsWith('.zip') && a.name.toLowerCase().includes('linux')
   );
 
   const copyInstallScript = () => {
@@ -84,252 +86,289 @@ export function Downloads() {
 
   const getFormatSize = (bytes?: number) => {
     if (!bytes) return '';
-    return `(${(bytes / (1024 * 1024)).toFixed(1)} MB)`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const platforms: { key: OSKey; label: string; icon: React.ReactNode }[] = [
+    { key: 'android', label: 'Android', icon: <Smartphone size={15} /> },
+    { key: 'windows', label: 'Windows', icon: <Monitor size={15} /> },
+    { key: 'linux', label: 'Linux', icon: <HardDrive size={15} /> },
+  ];
+
   return (
-    <section id="download" className="py-24 border-b border-shonen-border bg-scanlines relative min-h-screen">
-      <div className="max-w-[1600px] mx-auto px-4 md:px-8">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95, y: 30 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ type: "spring", stiffness: 100, damping: 20 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16"
+    <section id="download" className="py-20 md:py-28">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-12">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.45, ease: [0.2, 0, 0, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12"
         >
-          <div className="max-w-2xl">
-            <h2 className="font-mono text-shonen-red text-sm tracking-widest uppercase mb-4">[ BINARY_DISTRIBUTION ]</h2>
-            <h3 className="font-display font-bold text-4xl sm:text-6xl uppercase tracking-tight leading-none">
-              Get the app. <br/>
-              <span className="text-neutral-500">Free forever.</span>
-            </h3>
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-shonen-red block mb-3">
+              Releases
+            </span>
+            <h2 className="font-display font-bold text-4xl sm:text-6xl tracking-[-0.03em] leading-[0.92] text-on-surface">
+              Get the app.
+              <br />
+              <span className="text-on-surface-variant">Free forever.</span>
+            </h2>
           </div>
-          <div className="flex flex-col items-end gap-4">
-            {totalDownloads > 0 && (
-              <div className="font-mono flex items-center gap-2 border border-shonen-border bg-shonen-dark px-3 py-1.5 text-xs text-neutral-300">
-                <Download size={14} className="text-shonen-red" />
-                <span>{formatDownloads(totalDownloads)} GLOBAL DOWNLOADS</span>
-              </div>
-            )}
-            <div className="font-mono text-xs text-neutral-400 text-right uppercase max-w-xs border-l-2 border-shonen-red pl-4">
-              Downloaded securely from official GitHub releases.
-            </div>
-            
-            <div className="flex items-center gap-2 bg-shonen-dark border border-shonen-border p-1">
-              <button 
-                onClick={() => setUsePrerelease(false)}
-                className={`font-mono text-xs px-4 py-2 transition-colors ${!usePrerelease ? 'bg-shonen-surface text-white font-bold' : 'text-neutral-500 hover:text-white'}`}
-              >
-                Stable
-              </button>
-              <button 
-                onClick={() => setUsePrerelease(true)}
-                className={`font-mono text-xs px-4 py-2 transition-colors flex items-center gap-2 ${usePrerelease ? 'bg-shonen-surface text-shonen-red font-bold' : 'text-neutral-500 hover:text-white'}`}
-              >
-                Pre-release
-                {!!isPrereleaseNewer && !usePrerelease && (
-                  <span className="bg-shonen-red text-black px-1 py-0.5 text-[8px] font-bold leading-none animate-pulse">NEW</span>
-                )}
-              </button>
-            </div>
+
+          <div className="inline-flex items-center gap-1 rounded-full bg-surface-low p-1 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={() => setUsePrerelease(false)}
+              className={`relative rounded-full font-mono text-xs px-4 py-2 transition-colors ${
+                !usePrerelease ? 'text-on-surface font-semibold' : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {!usePrerelease && (
+                <motion.span
+                  layoutId="release-channel-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-surface-high -z-10"
+                />
+              )}
+              Stable
+            </button>
+            <button
+              type="button"
+              onClick={() => setUsePrerelease(true)}
+              className={`relative rounded-full font-mono text-xs px-4 py-2 transition-colors inline-flex items-center gap-2 ${
+                usePrerelease ? 'text-on-primary-container font-semibold' : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {usePrerelease && (
+                <motion.span
+                  layoutId="release-channel-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-primary-container -z-10"
+                />
+              )}
+              Pre-release
+              {!!isPrereleaseNewer && !usePrerelease && (
+                <span className="rounded-full bg-shonen-red text-black px-1.5 py-0.5 text-[9px] font-bold leading-none">
+                  NEW
+                </span>
+              )}
+            </button>
           </div>
         </motion.div>
 
         {loading ? (
           <div className="w-full flex items-center justify-center py-20">
-            <Loader2 className="animate-spin text-shonen-red" size={48} />
+            <Loader2 className="animate-spin text-shonen-red" size={28} />
           </div>
         ) : config && config.downloadsEnabled === false ? (
-          <div className="w-full border border-shonen-red/50 bg-shonen-red/10 p-12 text-center flex flex-col items-center justify-center min-h-[300px]">
-            <AlertTriangle className="text-shonen-red mb-4" size={48} />
-            <h3 className="font-display font-bold text-3xl uppercase mb-4 text-white">Downloads Disabled</h3>
-            <p className="font-mono text-neutral-400 max-w-lg mb-6">
-              Downloads are temporarily disabled. Please check the website announcements or our GitHub repository for more information.
+          <div className="rounded-[28px] bg-primary-container text-on-primary-container p-10 md:p-14 text-center flex flex-col items-center justify-center">
+            <AlertTriangle className="text-shonen-red mb-4" size={32} />
+            <h3 className="font-display font-bold text-2xl md:text-3xl mb-3">Downloads Temporarily Paused</h3>
+            <p className="font-sans text-sm text-on-primary-container/80 max-w-md mb-6">
+              Check the announcements or visit our GitHub releases page directly for status updates.
             </p>
-            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
-              <a href="https://github.com/roshancodespace/ShonenX/releases" target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-shonen-red text-black px-6 py-3 font-bold uppercase text-xs tracking-widest hover:bg-white transition-colors">
-                <Download size={16} /> View GitHub Releases
-              </a>
-            </div>
+            <a
+              href="https://github.com/roshancodespace/ShonenX/releases"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-shonen-red text-black px-6 py-3 text-xs font-semibold tracking-wide hover:bg-on-primary-container transition-colors"
+            >
+              <Download size={14} /> View GitHub Releases
+            </a>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-shonen-border border border-shonen-border">
-            
-            {/* Android Card */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 40 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.1 }}
-              whileHover={{ scale: 1.02, zIndex: 10, position: 'relative' }}
-              className={`p-8 flex flex-col group transition-all duration-300 ${platform === 'android' ? 'bg-shonen-surface' : 'bg-shonen-dark hover:bg-shonen-surface'}`}
-            >
-              <div className={`flex justify-between items-start mb-8 transition-colors duration-300 ${platform === 'android' ? 'text-shonen-red' : 'text-white group-hover:text-shonen-red'}`}>
-                <motion.div whileHover={{ rotate: [-5, 5, -5, 0], transition: { duration: 0.4 } }}>
-                  <Smartphone size={32} />
-                </motion.div>
-                <div className="flex flex-col items-end gap-2">
-                  <span className={`font-mono text-[10px] uppercase border px-2 py-1 transition-colors duration-300 border-shonen-red text-shonen-red`}>
-                    {currentVersion}
-                  </span>
-                  {platform === 'android' && (
-                    <span className="font-mono text-[8px] bg-shonen-red text-black px-1 font-bold">Detected OS</span>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex-grow transform transition-transform duration-300 group-hover:translate-x-2">
-                <p className="font-mono tracking-widest text-neutral-500 text-[10px] uppercase mb-2">Android</p>
-                <h3 className="font-display font-bold text-2xl uppercase mb-1">Mobile / TV</h3>
-                <p className="font-mono text-neutral-400 text-xs mb-6">Select your architecture to download the APK.</p>
-              </div>
-              
-              <div className="flex flex-col gap-2 w-full mt-auto">
-                {arm64 && (
-                  <a href={arm64.browser_download_url} className="w-full flex flex-col items-center justify-center p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-red text-black hover:bg-white relative overflow-hidden group/btn">
-                    <span className="mb-0.5 flex items-center gap-2"><Download size={12} className="group-hover/btn:animate-bounce" /> ARM64-v8a</span>
-                    <span className="text-[8px] opacity-70">Recommended {getFormatSize(arm64.size)}</span>
-                  </a>
-                )}
-                {armv7 && (
-                  <a href={armv7.browser_download_url} className="w-full flex items-center justify-between p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-dark border border-white/10 hover:bg-white hover:text-black hover:border-white">
-                    <span className="flex items-center gap-2 text-white/80 inherit-current"><Download size={12} /> ARMeabi-v7a</span>
-                  </a>
-                )}
-                {x86 && (
-                  <a href={x86.browser_download_url} className="w-full flex items-center justify-between p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-dark border border-white/10 hover:bg-white hover:text-black hover:border-white">
-                    <span className="flex items-center gap-2 text-white/80 inherit-current"><Download size={12} /> x86_64</span>
-                  </a>
-                )}
-                {androidAssets.length === 0 && (
-                  <div className="text-xs text-neutral-500 font-mono py-2">No Android releases found.</div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Windows Card */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 40 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.2 }}
-              whileHover={{ scale: 1.02, zIndex: 10, position: 'relative' }}
-              className={`p-8 flex flex-col group transition-all duration-300 ${platform === 'windows' ? 'bg-shonen-surface' : 'bg-shonen-dark hover:bg-shonen-surface'}`}
-            >
-              <div className={`flex justify-between items-start mb-8 transition-colors duration-300 ${platform === 'windows' ? 'text-shonen-red' : 'text-white group-hover:text-shonen-red'}`}>
-                <motion.div whileHover={{ rotate: [-5, 5, -5, 0], transition: { duration: 0.4 } }}>
-                  <Monitor size={32} />
-                </motion.div>
-                <div className="flex flex-col items-end gap-2">
-                  <span className={`font-mono text-[10px] uppercase border px-2 py-1 transition-colors duration-300 border-shonen-red text-shonen-red`}>
-                    {currentVersion}
-                  </span>
-                  {platform === 'windows' && (
-                    <span className="font-mono text-[8px] bg-shonen-red text-black px-1 font-bold">Detected OS</span>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex-grow transform transition-transform duration-300 group-hover:translate-x-2">
-                <p className="font-mono tracking-widest text-neutral-500 text-[10px] uppercase mb-2">Windows</p>
-                <h3 className="font-display font-bold text-2xl uppercase mb-1">Desktop App</h3>
-                <p className="font-mono text-neutral-400 text-xs mb-6">Download the official application binary built for Windows.</p>
-              </div>
-              
-              <div className="flex flex-col gap-2 w-full mt-auto">
-                {winExe && (
-                  <a href={winExe.browser_download_url} className="w-full flex flex-col items-center justify-center p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-red text-black hover:bg-white relative overflow-hidden group/btn">
-                    <span className="mb-0.5 flex items-center gap-2"><Download size={12} className="group-hover/btn:animate-bounce" /> Desktop Executable (.exe)</span>
-                    <span className="text-[8px] opacity-70">{getFormatSize(winExe.size)}</span>
-                  </a>
-                )}
-                {winZip && (
-                  <a href={winZip.browser_download_url} className="w-full flex items-center justify-between p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-dark border border-white/10 hover:bg-white hover:text-black hover:border-white">
-                    <span className="flex items-center gap-2 text-white/80 inherit-current"><Download size={12} /> Portable .zip</span>
-                  </a>
-                )}
-                {(!winExe && !winZip) && (
-                  <div className="text-xs text-neutral-500 font-mono py-2">No Windows releases found.</div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Linux Card */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 40 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.3 }}
-              whileHover={{ scale: 1.02, zIndex: 10, position: 'relative' }}
-              className={`p-8 flex flex-col group transition-all duration-300 ${platform === 'linux' ? 'bg-shonen-surface' : 'bg-shonen-dark hover:bg-shonen-surface'}`}
-            >
-              <div className={`flex justify-between items-start mb-8 transition-colors duration-300 ${platform === 'linux' ? 'text-shonen-red' : 'text-white group-hover:text-shonen-red'}`}>
-                <motion.div whileHover={{ rotate: [-5, 5, -5, 0], transition: { duration: 0.4 } }}>
-                  <HardDrive size={32} />
-                </motion.div>
-                <div className="flex flex-col items-end gap-2">
-                  <span className={`font-mono text-[10px] uppercase border px-2 py-1 transition-colors duration-300 border-shonen-red text-shonen-red`}>
-                    {currentVersion}
-                  </span>
-                  {platform === 'linux' && (
-                    <span className="font-mono text-[8px] bg-shonen-red text-black px-1 font-bold">Detected OS</span>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex-grow transform transition-transform duration-300 group-hover:translate-x-2">
-                <p className="font-mono tracking-widest text-neutral-500 text-[10px] uppercase mb-2">Linux</p>
-                <h3 className="font-display font-bold text-2xl uppercase mb-1">Native Bundle</h3>
-                <p className="font-mono text-neutral-400 text-xs mb-6">Extract the application package or execute the shell script installation setup below.</p>
-              </div>
-              
-              <div className="flex flex-col gap-2 w-full mt-auto">
-                {linuxBundle ? (
-                  <a href={linuxBundle.browser_download_url} className="w-full flex flex-col items-center justify-center p-3 font-mono font-bold text-[10px] uppercase tracking-widest transition-colors bg-shonen-red text-black hover:bg-white relative overflow-hidden group/btn">
-                    <span className="mb-0.5 flex items-center gap-2"><Download size={12} className="group-hover/btn:animate-bounce" /> Linux Bundle (.zip)</span>
-                    <span className="text-[8px] opacity-70">{getFormatSize(linuxBundle.size)}</span>
-                  </a>
-                ) : (
-                  <div className="text-xs text-neutral-500 font-mono py-3 border border-dashed border-shonen-border text-center">
-                    Use quick installer terminal option
-                  </div>
-                )}
-              </div>
-            </motion.div>
-
-          </div>
-        )}
-        
-        {config?.downloadsEnabled !== false && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.2 }}
-            className="mt-12 bg-shonen-surface border border-shonen-border p-6 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-shonen-dark/50 to-transparent pointer-events-none z-0"></div>
-            <div className="flex items-center gap-4 relative z-10 w-full">
-              <div className="w-10 h-10 bg-shonen-dark flex items-center justify-center border border-white/10 text-white rounded">
-                <Terminal size={18} />
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <h4 className="font-mono font-bold text-sm uppercase">Quick Install (Linux source)</h4>
-                <p className="font-mono text-xs text-neutral-400 mt-1 truncate max-w-full">
-                  bash &lt;(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)
-                </p>
-              </div>
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {platforms.map((p) => {
+                const isSelected = selectedOS === p.key;
+                const isDetected = platform === p.key;
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    onClick={() => setSelectedOS(p.key)}
+                    className={`relative rounded-full px-5 py-2.5 text-xs font-medium inline-flex items-center gap-2 transition-colors ${
+                      isSelected ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface bg-surface-low'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="os-tab-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-surface-container -z-10"
+                      />
+                    )}
+                    <span className={isSelected ? 'text-shonen-red' : ''}>{p.icon}</span>
+                    <span>{p.label}</span>
+                    {isDetected && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-shonen-red" title="Detected OS" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
-            <button 
-              onClick={copyInstallScript}
-              className="relative z-10 font-mono text-xs uppercase px-6 py-3 border border-shonen-border hover:bg-white hover:text-black transition-colors whitespace-nowrap flex items-center gap-2"
-            >
-              {copiedScript ? <Check size={14} /> : <Copy size={14} />}
-              {copiedScript ? 'Copied' : 'Copy Script'}
-            </button>
-          </motion.div>
+
+            <div className="rounded-[32px] bg-surface-low p-7 md:p-12">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${selectedOS}-${usePrerelease}`}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+                >
+                  <div className="lg:col-span-6 flex flex-col gap-3">
+                    <div className="flex items-center gap-3 font-mono text-xs text-on-surface-variant">
+                      <span className="text-shonen-red font-semibold">{currentVersion}</span>
+                      {publishedDate && <span>· {publishedDate}</span>}
+                    </div>
+
+                    {selectedOS === 'android' && (
+                      <>
+                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                          Android Mobile & TV
+                        </h3>
+                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                          Download the universal or architecture-specific APK. Most modern phones and Android TV devices use ARM64-v8a.
+                        </p>
+                      </>
+                    )}
+
+                    {selectedOS === 'windows' && (
+                      <>
+                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                          Windows Desktop
+                        </h3>
+                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                          Install natively with the setup executable or extract the portable archive anywhere.
+                        </p>
+                      </>
+                    )}
+
+                    {selectedOS === 'linux' && (
+                      <>
+                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                          Linux Native
+                        </h3>
+                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                          Run the one-line install script in your terminal or grab the compressed release bundle directly.
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-6 flex flex-col gap-3">
+                    {selectedOS === 'android' && (
+                      <>
+                        {arm64 && (
+                          <a
+                            href={arm64.browser_download_url}
+                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
+                          >
+                            <span className="inline-flex items-center gap-2.5">
+                              <Download size={16} /> ARM64-v8a (Recommended)
+                            </span>
+                            <span className="font-mono text-xs opacity-75">{getFormatSize(arm64.size)}</span>
+                          </a>
+                        )}
+                        {armv7 && (
+                          <a
+                            href={armv7.browser_download_url}
+                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <Download size={14} /> ARMeabi-v7a
+                            </span>
+                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(armv7.size)}</span>
+                          </a>
+                        )}
+                        {x86 && (
+                          <a
+                            href={x86.browser_download_url}
+                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <Download size={14} /> x86_64
+                            </span>
+                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(x86.size)}</span>
+                          </a>
+                        )}
+                        {androidAssets.length === 0 && (
+                          <p className="text-xs text-on-surface-variant font-mono">No Android builds in this release.</p>
+                        )}
+                      </>
+                    )}
+
+                    {selectedOS === 'windows' && (
+                      <>
+                        {winExe && (
+                          <a
+                            href={winExe.browser_download_url}
+                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
+                          >
+                            <span className="inline-flex items-center gap-2.5">
+                              <Download size={16} /> Windows Installer (.exe)
+                            </span>
+                            <span className="font-mono text-xs opacity-75">{getFormatSize(winExe.size)}</span>
+                          </a>
+                        )}
+                        {winZip && (
+                          <a
+                            href={winZip.browser_download_url}
+                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <Download size={14} /> Portable Archive (.zip)
+                            </span>
+                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(winZip.size)}</span>
+                          </a>
+                        )}
+                        {!winExe && !winZip && (
+                          <p className="text-xs text-on-surface-variant font-mono">No Windows builds in this release.</p>
+                        )}
+                      </>
+                    )}
+
+                    {selectedOS === 'linux' && (
+                      <>
+                        {linuxBundle && (
+                          <a
+                            href={linuxBundle.browser_download_url}
+                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
+                          >
+                            <span className="inline-flex items-center gap-2.5">
+                              <Download size={16} /> Linux Bundle (.zip)
+                            </span>
+                            <span className="font-mono text-xs opacity-75">{getFormatSize(linuxBundle.size)}</span>
+                          </a>
+                        )}
+                        <div className="rounded-2xl bg-surface-container p-4 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Terminal size={15} className="text-shonen-red shrink-0" />
+                            <code className="font-mono text-xs text-on-surface truncate">
+                              bash &lt;(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)
+                            </code>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={copyInstallScript}
+                            className="shrink-0 rounded-full bg-surface-high hover:bg-surface-highest text-on-surface px-3.5 py-1.5 font-mono text-[11px] transition-colors inline-flex items-center gap-1.5"
+                          >
+                            {copiedScript ? <Check size={12} className="text-shonen-red" /> : <Copy size={12} />}
+                            {copiedScript ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         )}
       </div>
     </section>
   );
-              }
+}

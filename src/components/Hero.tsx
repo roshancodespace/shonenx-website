@@ -1,113 +1,144 @@
 "use client";
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
-import { ScreenshotPlaceholder } from './ScreenshotPlaceholder';
-import { GitBranch, Download, Users, Code, Monitor, RefreshCw } from 'lucide-react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, ArrowDown } from 'lucide-react';
 import { usePlatformDetect } from '../hooks/usePlatformDetect';
-import { ShonenXIcon } from './ShonenXIcon';
 import { useTotalDownloads } from '../hooks/useTotalDownloads';
+import { ScreenshotPlaceholder } from './ScreenshotPlaceholder';
 
 export function Hero() {
-  const containerRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { platform } = usePlatformDetect();
+  const totalDownloads = useTotalDownloads();
+
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"]
+    target: stageRef,
+    offset: ["start 90%", "center center"],
   });
 
-  const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1.5, 1]);
+  const imageY = useTransform(scrollYProgress, [0, 1], [-36, 0]);
+  const sideOpacity = useTransform(scrollYProgress, [0.25, 0.9], [0, 1]);
+  const sideY = useTransform(scrollYProgress, [0.25, 0.9], [24, 0]);
 
-  const { platform } = usePlatformDetect();
-  const osLabel = platform !== 'unknown' ? platform.charAt(0).toUpperCase() + platform.slice(1) : 'Web';
-  const displayLabel = `ShonenX Dashboard // ${osLabel} Build`;
+  const osLabel = platform !== 'unknown' ? platform.charAt(0).toUpperCase() + platform.slice(1) : 'Cross-Platform';
 
-  const totalDownloads = useTotalDownloads();
   const formatDownloads = (count: number) => {
-    if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
-    if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
+    if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
     return count.toString();
   };
 
   return (
-    <section ref={containerRef} className="relative pt-8 pb-16 md:pt-12 md:pb-24 border-b border-shonen-border bg-scanlines overflow-hidden">
-      <div className="max-w-[1600px] mx-auto px-4 md:px-8 flex flex-col items-center">
-        
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9, y: 30 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 100, damping: 20 }}
-          className="flex flex-col items-center text-center max-w-4xl z-10"
-        >
-          {totalDownloads && totalDownloads > 0 && (
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-              className="mb-8 font-mono"
+    <section className="pt-10 md:pt-16 pb-20 md:pb-28">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 font-mono text-[11px] uppercase tracking-widest text-on-surface-variant">
+          <span>ShonenX Client</span>
+          <div className="flex items-center gap-6">
+            <span>GPL-3.0</span>
+            {totalDownloads !== null && totalDownloads > 0 && (
+              <span className="text-on-surface">{formatDownloads(totalDownloads)} Downloads</span>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-10 md:pt-16 pb-14 md:pb-20">
+          <motion.h1
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
+            className="font-display font-bold text-[clamp(3.6rem,11.5vw,10.5rem)] leading-[0.86] tracking-[-0.045em] text-on-surface"
+          >
+            Read.
+            <br />
+            Watch. <span className="text-shonen-red">Track.</span>
+          </motion.h1>
+
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.2, 0, 0, 1] }}
+            className="mt-10 md:mt-14 flex flex-col md:flex-row md:items-end justify-between gap-8"
+          >
+            <p className="font-sans text-base md:text-lg text-on-surface-variant leading-relaxed max-w-md">
+              An uncluttered, open-source anime and manga client. Zero ads, zero telemetry, synced directly with AniList and MyAnimeList.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#download"
+                className="inline-flex items-center gap-2 rounded-full bg-shonen-red text-black px-7 py-3.5 text-sm font-semibold tracking-wide hover:bg-on-primary-container transition-colors"
+              >
+                Get the app
+                <ArrowDown size={15} />
+              </a>
+              <a
+                href="https://github.com/roshancodespace/ShonenX"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-surface-container text-on-surface px-7 py-3.5 text-sm font-medium hover:bg-surface-high transition-colors"
+              >
+                Source
+                <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+
+        <div ref={stageRef} className="pt-10 md:pt-14 overflow-x-clip">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <motion.div
+              style={shouldReduceMotion ? undefined : { opacity: sideOpacity, y: sideY }}
+              className="lg:col-span-3 flex flex-col gap-5 order-2 lg:order-1"
             >
-              <div className="inline-flex items-center gap-2 border border-shonen-red/30 bg-shonen-red/10 px-4 py-2 text-xs text-shonen-red uppercase tracking-wider backdrop-blur-sm">
-                <Download size={14} />
-                <span>Over <span className="text-white font-bold">{formatDownloads(totalDownloads)}</span> Global Downloads</span>
+              <div className="border-l border-outline pl-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant block mb-1">
+                  Sync
+                </span>
+                <p className="font-sans text-sm text-on-surface">AniList GraphQL & MAL API</p>
+              </div>
+              <div className="border-l border-outline pl-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant block mb-1">
+                  Privacy
+                </span>
+                <p className="font-sans text-sm text-on-surface">Local-first, zero tracking</p>
               </div>
             </motion.div>
-          )}
 
-          <div className="w-16 h-28 mb-8">
-            <ShonenXIcon className="w-full h-full drop-shadow-[0_0_15px_rgba(255,0,0,0.5)]" />
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-3 font-mono text-xs uppercase tracking-widest text-neutral-400 mb-8">
-            <div className="flex items-center gap-2 text-shonen-red">
-              <div className="w-2 h-2 bg-shonen-red animate-pulse"></div>
-              <span>Open Source</span>
+            <div className="lg:col-span-6 flex justify-center order-1 lg:order-2 py-14 md:py-20">
+              <motion.div
+                style={shouldReduceMotion ? undefined : { scale: imageScale, y: imageY }}
+                className="w-[270px] sm:w-[310px] lg:w-[340px] origin-center will-change-transform"
+              >
+                <ScreenshotPlaceholder
+                  label={`ShonenX — ${osLabel}`}
+                  aspectRatio="mobile"
+                  imgSrc="https://res.cloudinary.com/dscoexe9l/image/upload/v1781979110/Screenshot_20260620_211126_bsnvdk.jpg"
+                  className="w-full rounded-[28px] border border-outline"
+                />
+              </motion.div>
             </div>
-            <span className="hidden sm:block text-shonen-border">//</span>
-            <span>Solo Developed</span>
+
+            <motion.div
+              style={shouldReduceMotion ? undefined : { opacity: sideOpacity, y: sideY }}
+              className="lg:col-span-3 flex flex-col gap-5 order-3"
+            >
+              <div className="border-l border-outline pl-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant block mb-1">
+                  Offline
+                </span>
+                <p className="font-sans text-sm text-on-surface">Download chapters & episodes</p>
+              </div>
+              <div className="border-l border-outline pl-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-on-surface-variant block mb-1">
+                  Runtime
+                </span>
+                <p className="font-sans text-sm text-on-surface">AnymeX extension bridge</p>
+              </div>
+            </motion.div>
           </div>
-          
-          <h1 className="font-display font-bold text-5xl sm:text-7xl lg:text-8xl leading-[1.1] tracking-tighter uppercase mb-8">
-            <span className="text-white">Read. </span>
-            <span className="text-neutral-500">Watch. </span>
-            <span className="text-white relative inline-block">
-              Track.
-              <span className="absolute left-0 bottom-[10%] w-full h-[8px] sm:h-[12px] bg-shonen-red -z-10"></span>
-            </span>
-          </h1>
-          
-          <p className="font-sans text-lg md:text-xl text-neutral-400 leading-relaxed mb-12 max-w-2xl px-4">
-            Started as a fun personal project. Now an open-source anime and manga companion. 
-            No ads, no trackers, pure data sovereignty. Syncs cleanly with MAL and AniList.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 font-mono text-sm uppercase mb-16 w-full sm:w-auto px-4">
-            <a href="#download" className="bg-white text-black px-8 py-4 font-bold hover:bg-neutral-200 transition-colors flex items-center justify-center gap-3 w-full sm:w-auto">
-              <Download size={18} />
-              Get The App
-            </a>
-            <a href="https://github.com/roshancodespace/ShonenX" target="_blank" rel="noreferrer" className="border border-shonen-border bg-shonen-surface text-white px-8 py-4 hover:border-neutral-500 transition-colors flex items-center justify-center gap-3 w-full sm:w-auto">
-              <GitBranch size={18} />
-              View Source
-            </a>
-          </div>
-        </motion.div>
-        
-        <motion.div 
-          initial={{ opacity: 0, y: 100, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: "spring", stiffness: 100, damping: 25, delay: 0.2 }}
-          style={{ y: heroImageY }}
-          className="w-full max-w-6xl relative z-20 mt-8"
-        >
-          {/* Centered large hero screenshot */}
-          <div className="w-full relative shadow-[0_0_80px_rgba(0,0,0,0.8)] mb-20 md:mb-32">
-            <ScreenshotPlaceholder 
-              label={displayLabel} 
-              aspectRatio="auto"
-              imgSrc="https://res.cloudinary.com/dscoexe9l/image/upload/v1781979110/Screenshot_20260620_211126_bsnvdk.jpg"
-              className="w-full border-2 border-neutral-800 transition-transform duration-700 ease-out" 
-            />
-          </div>
-        </motion.div>
-        
+        </div>
       </div>
     </section>
   );

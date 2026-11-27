@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  
-  --color-shonen-red: #ff3333;
-  --color-shonen-dark: #050505;
-  --color-shonen-surface: #111111;
-  --color-shonen-border: #222222;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --color-shonen-red: #ff3b3b;
+  --color-shonen-dark: #09090b;
+  --color-shonen-surface: #141418;
+  --color-shonen-border: #222228;
+
+  --color-surface: #09090b;
+  --color-surface-low: #111115;
+  --color-surface-container: #18181d;
+  --color-surface-high: #222228;
+  --color-surface-highest: #2c2c34;
+  --color-on-surface: #f5f4f8;
+  --color-on-surface-variant: #9896a3;
+  --color-outline: #23232a;
+  --color-primary-container: #381214;
+  --color-on-primary-container: #ffd8d6;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  background-color: var(--color-shonen-dark);
-  color: #ffffff;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
   overflow-x: hidden;
 }
 
-/* Subtle dot grid background for the brutalist tech feel */
-.bg-scanlines {
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
+:target {
+  scroll-margin-top: 5rem;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(9, 9, 11, 0.9);
+}
+
+details.m3-accordion > summary {
+  list-style: none;
+}
+
+details.m3-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.m3-accordion::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.m3-accordion:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.m3-accordion::details-content {
+    transition: block-size 0.28s cubic-bezier(0.2, 0, 0, 1), content-visibility 0.28s allow-discrete;
+  }
 }

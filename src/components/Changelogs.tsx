@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { GitCommit, Tag, CornerDownRight, Loader2, ArrowLeft } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Download, Loader2, ArrowLeft } from 'lucide-react';
 import { fetchWithCache } from '../lib/fetchWithCache';
 import Link from 'next/link';
 
 interface ReleaseAsset {
   name: string;
+  browser_download_url: string;
   download_count: number;
   size: number;
 }
@@ -21,9 +22,13 @@ interface Release {
   assets: ReleaseAsset[];
 }
 
+type FilterChannel = 'all' | 'stable' | 'prerelease';
+
 export function Changelogs() {
+  const shouldReduceMotion = useReducedMotion();
   const [releases, setReleases] = useState<Release[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<FilterChannel>('all');
 
   useEffect(() => {
     fetchWithCache('https://api.github.com/repos/Darkx-dev/ShonenX/releases')
@@ -43,94 +48,181 @@ export function Changelogs() {
     window.scrollTo(0, 0);
   }, []);
 
+  const filteredReleases = releases.filter((r) => {
+    if (filter === 'stable') return !r.prerelease;
+    if (filter === 'prerelease') return r.prerelease;
+    return true;
+  });
+
+  const filters: { key: FilterChannel; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'stable', label: 'Stable' },
+    { key: 'prerelease', label: 'Pre-release' },
+  ];
+
+  const renderInline = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={idx} className="text-on-surface font-semibold">{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <code key={idx} className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-xs text-on-surface">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-shonen-dark pt-8 pb-24">
-      <div className="max-w-4xl mx-auto px-4 md:px-8">
-        <div className="mb-12">
-          <Link href="/" className="inline-flex items-center gap-2 text-shonen-red hover:text-white font-mono text-sm uppercase tracking-wider mb-8 transition-colors">
-            <ArrowLeft size={16} /> Back to Home
-          </Link>
-          <h1 className="font-display font-bold text-5xl md:text-7xl uppercase tracking-tighter">
-            Change<span className="text-neutral-500">logs</span>
-          </h1>
-          <p className="font-mono text-neutral-400 mt-6 max-w-2xl border-l border-shonen-border pl-4">
-            Track the evolution of ShonenX. Stay up to date with the latest features, improvements, and bug fixes across all platforms.
-          </p>
+    <div className="min-h-screen bg-surface pt-10 pb-24">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-12">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full bg-surface-low hover:bg-surface-container px-4 py-2 font-mono text-xs text-on-surface-variant hover:text-on-surface transition-colors mb-10"
+        >
+          <ArrowLeft size={13} /> Back
+        </Link>
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-widest text-shonen-red block mb-3">
+              Release History
+            </span>
+            <h1 className="font-display font-bold text-5xl md:text-7xl tracking-[-0.04em] leading-[0.9] text-on-surface">
+              Change<span className="text-on-surface-variant">logs.</span>
+            </h1>
+          </div>
+
+          <div className="inline-flex items-center gap-1 rounded-full bg-surface-low p-1 self-start md:self-auto">
+            {filters.map((f) => {
+              const active = filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  className={`relative rounded-full font-mono text-xs px-4 py-2 transition-colors ${
+                    active ? 'text-on-surface font-semibold' : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="changelog-filter-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-surface-high -z-10"
+                    />
+                  )}
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {loading ? (
-          <div className="flex justify-center items-center py-32">
-            <Loader2 className="w-8 h-8 text-shonen-red animate-spin" />
+          <div className="flex justify-center items-center py-24">
+            <Loader2 className="w-7 h-7 text-shonen-red animate-spin" />
           </div>
-        ) : releases.length === 0 ? (
-          <div className="text-center py-32 font-mono text-neutral-500">
-            No releases found.
+        ) : filteredReleases.length === 0 ? (
+          <div className="py-24 font-mono text-sm text-on-surface-variant">
+            No releases found for this channel.
           </div>
         ) : (
-          <div className="space-y-12">
-            {releases.map((release, index) => (
-              <motion.div 
+          <div className="flex flex-col gap-6">
+            {filteredReleases.map((release, index) => (
+              <motion.article
                 key={release.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative pl-8 md:pl-12 border-l border-shonen-border"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
+                className={`rounded-[28px] p-7 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 ${
+                  index === 0 ? 'bg-surface-container' : 'bg-surface-low'
+                }`}
               >
-                <div className="absolute left-0 top-0 w-3 h-3 -translate-x-[1.5px] rounded-full bg-shonen-dark border-2 border-shonen-red"></div>
-                
-                <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
-                  <div className="flex items-center gap-3">
-                    <h2 className="font-display font-bold text-2xl md:text-4xl text-white">
-                      {release.name || release.tag_name}
-                    </h2>
+                <div className="lg:col-span-4 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {index === 0 && (
+                      <span className="rounded-full bg-shonen-red text-black px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+                        Latest
+                      </span>
+                    )}
                     {release.prerelease && (
-                      <span className="bg-shonen-red/10 text-shonen-red border border-shonen-red/30 px-2 py-0.5 text-xs font-bold font-mono uppercase tracking-wider backdrop-blur-sm">
+                      <span className="rounded-full bg-primary-container text-on-primary-container px-2.5 py-0.5 font-mono text-[10px] font-medium">
                         Pre-release
                       </span>
                     )}
                   </div>
-                  
-                  <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-wider text-neutral-500">
-                    <span className="flex items-center gap-1"><Tag size={12} /> {release.tag_name}</span>
-                    <span className="hidden md:inline">•</span>
-                    <span>{new Date(release.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
-                  </div>
-                </div>
 
-                <div className="prose prose-invert prose-shonen max-w-none font-mono text-sm text-neutral-300 leading-relaxed space-y-4">
-                  {release.body ? (
-                    release.body.split('\n').map((line, i) => {
-                      if (line.trim().startsWith('-') || line.trim().startsWith('*')) {
-                        return (
-                          <div key={i} className="flex gap-3 mt-2">
-                            <CornerDownRight size={14} className="text-shonen-red shrink-0 mt-1" />
-                            <span>{line.replace(/^[-*]\s/, '')}</span>
-                          </div>
-                        );
-                      } else if (line.trim().startsWith('##')) {
-                        return <h3 key={i} className="text-white font-bold mt-6 mb-2">{line.replace(/^##\s/, '')}</h3>;
-                      } else if (line.trim()) {
-                        return <p key={i}>{line}</p>;
-                      }
-                      return null;
-                    })
-                  ) : (
-                    <p className="italic text-neutral-500">No release notes provided.</p>
+                  <h2 className="font-display font-bold text-3xl md:text-4xl tracking-tight text-on-surface">
+                    {release.tag_name}
+                  </h2>
+
+                  {release.name && release.name !== release.tag_name && (
+                    <p className="font-sans text-sm text-on-surface-variant">{release.name}</p>
+                  )}
+
+                  <span className="font-mono text-xs text-on-surface-variant">
+                    {new Date(release.published_at).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+
+                  {release.assets && release.assets.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {release.assets.map((asset) => (
+                        <a
+                          key={asset.name}
+                          href={asset.browser_download_url}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-surface-high hover:bg-surface-highest px-3 py-1.5 text-[11px] font-mono text-on-surface transition-colors"
+                        >
+                          <Download size={11} className="text-shonen-red" />
+                          <span className="truncate max-w-[180px]">{asset.name}</span>
+                          <span className="text-on-surface-variant">
+                            {(asset.size / (1024 * 1024)).toFixed(1)}MB
+                          </span>
+                        </a>
+                      ))}
+                    </div>
                   )}
                 </div>
 
-                {release.assets && release.assets.length > 0 && (
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    {release.assets.map(asset => (
-                      <div key={asset.name} className="flex items-center gap-2 bg-black border border-shonen-border px-3 py-1.5 text-xs font-mono text-neutral-400">
-                        <GitCommit size={12} className="text-shonen-red" />
-                        <span>{asset.name}</span>
-                        <span className="text-neutral-600">({(asset.size / (1024 * 1024)).toFixed(1)}MB)</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </motion.div>
+                <div className="lg:col-span-8 font-sans text-sm text-on-surface-variant leading-relaxed space-y-2.5">
+                  {release.body ? (
+                    release.body.split('\n').map((line, i) => {
+                      const trimmed = line.trim();
+                      if (!trimmed) return null;
+
+                      if (trimmed.startsWith('###') || trimmed.startsWith('##')) {
+                        return (
+                          <h3 key={i} className="font-display text-on-surface font-semibold text-base pt-3">
+                            {trimmed.replace(/^#{2,3}\s*/, '')}
+                          </h3>
+                        );
+                      }
+
+                      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                        return (
+                          <div key={i} className="flex gap-3">
+                            <span className="text-shonen-red select-none">·</span>
+                            <span>{renderInline(trimmed.slice(2))}</span>
+                          </div>
+                        );
+                      }
+
+                      return <p key={i}>{renderInline(trimmed)}</p>;
+                    })
+                  ) : (
+                    <p className="italic">No release notes provided.</p>
+                  )}
+                </div>
+              </motion.article>
             ))}
           </div>
         )}
