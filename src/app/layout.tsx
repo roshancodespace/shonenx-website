@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <script data-cfasync="false" src="//d7oc8z3lu6svo.cloudfront.net/?lzcod=1737853"></script>
+        {/* <script data-cfasync="false" src="//d7oc8z3lu6svo.cloudfront.net/?lzcod=1737853"></script> */}
       </head>
       <body className={`${plusJakarta.variable} ${bricolage.variable} ${jetbrainsMono.variable} min-h-screen bg-surface text-on-surface font-sans selection:bg-shonen-red selection:text-black antialiased flex flex-col`}>
         <div
