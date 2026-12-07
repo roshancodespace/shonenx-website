@@ -5,25 +5,36 @@
   --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
 
-  --color-shonen-red: #ff3b3b;
-  --color-shonen-dark: #09090b;
-  --color-shonen-surface: #141418;
-  --color-shonen-border: #222228;
+  --color-shonen-red: #f4f4f5;
+  --color-shonen-dark: #08080a;
+  --color-shonen-surface: #101013;
+  --color-shonen-border: #232329;
 
-  --color-surface: #09090b;
-  --color-surface-low: #111115;
-  --color-surface-container: #18181d;
-  --color-surface-high: #222228;
-  --color-surface-highest: #2c2c34;
-  --color-on-surface: #f5f4f8;
-  --color-on-surface-variant: #9896a3;
-  --color-outline: #23232a;
-  --color-primary-container: #381214;
-  --color-on-primary-container: #ffd8d6;
+  --color-surface: #08080a;
+  --color-surface-low: #101013;
+  --color-surface-container: #17171b;
+  --color-surface-high: #202026;
+  --color-surface-highest: #2b2b33;
+  --color-on-surface: #fafafa;
+  --color-on-surface-variant: #9898a3;
+  --color-outline: #232329;
+  --color-primary-container: #27272e;
+  --color-on-primary-container: #ffffff;
 }
 
 :root {
   color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -36,6 +47,13 @@ body {
   background-color: var(--color-surface);
   color: var(--color-on-surface);
   overflow-x: hidden;
+  position: relative;
+}
+
+.bg-noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 :target {

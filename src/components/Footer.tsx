@@ -61,8 +61,16 @@ export function Footer() {
           </div>
 
           <div className="flex gap-6 flex-wrap">
+            <a
+              href="https://github.com/roshancodespace/ShonenX/blob/main/docs/privacy-policy.md"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-on-surface transition-colors"
+            >
+              Privacy Policy
+            </a>
             <a href="/#disclaimer" className="hover:text-on-surface transition-colors">
-              Legal & DMCA
+              Legal &amp; DMCA
             </a>
             <a
               href="https://github.com/roshancodespace/ShonenX/blob/main/LICENSE"

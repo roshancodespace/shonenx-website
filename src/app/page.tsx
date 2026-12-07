@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Hero } from "../components/Hero";
 import { Features } from "../components/Features";
+import { Ecosystem } from "../components/Ecosystem";
 import { FAQ } from "../components/FAQ";
 import { Downloads } from "../components/Downloads";
 import { TreeShowcase } from "../components/TreeShowcase";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <Hero />
       <TreeShowcase />
       <Features />
+      <Ecosystem />
       <FAQ />
       <Downloads />
       <Disclaimer />

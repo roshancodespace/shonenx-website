@@ -1,15 +1,24 @@
 "use client";
 import React, { useState } from 'react';
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Menu, X, Bell } from 'lucide-react';
+import { ArrowUpRight, Bell, History, Layers, Menu, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
-import { ShonenXIcon } from './ShonenXIcon';
+import { usePathname } from 'next/navigation';
 import { useRemoteConfig } from '../hooks/useRemoteConfig';
 import { openAnnouncements } from '../lib/events';
 
+const navItems = [
+  { key: 'features', label: 'Features', href: '/#features', icon: Sparkles, external: false, isLink: false },
+  { key: 'formats', label: 'Formats', href: '/formats', icon: Layers, external: false, isLink: true },
+  { key: 'changelogs', label: 'Changelogs', href: '/changelogs', icon: History, external: false, isLink: true },
+  { key: 'github', label: 'GitHub', href: 'https://github.com/roshancodespace/ShonenX', icon: ArrowUpRight, external: true, isLink: false },
+];
+
 export function Header() {
   const { scrollY } = useScroll();
+  const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const config = useRemoteConfig();
   const hasAnnouncements = Boolean(config?.announcements?.website?.filter(a => a.enabled).length);
@@ -24,6 +33,10 @@ export function Header() {
     }
   });
 
+  const activeRouteKey =
+    pathname === '/formats' ? 'formats' : pathname === '/changelogs' ? 'changelogs' : null;
+  const activePillKey = hoveredNav ?? activeRouteKey;
+
   return (
     <>
       <motion.header
@@ -34,46 +47,93 @@ export function Header() {
         initial="visible"
         animate={hidden ? "hidden" : "visible"}
         transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 bg-surface focus-within:!translate-y-0 focus-within:!opacity-100"
+        className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl focus-within:!translate-y-0 focus-within:!opacity-100"
       >
         <div className="max-w-[1440px] mx-auto px-5 md:px-12 h-16 flex items-center justify-between">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-2.5"
+            className="font-display font-bold text-base tracking-tight text-on-surface"
           >
-            <ShonenXIcon className="w-6 h-6" />
-            <span className="font-display font-bold text-base tracking-tight text-on-surface">
-              Shonen<span className="text-shonen-red">X</span>
-            </span>
+            Shonen<span className="text-shonen-red">X</span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider text-on-surface-variant">
-            <a href="/#features" className="hover:text-on-surface transition-colors">
-              Features
-            </a>
-            <Link href="/formats" className="hover:text-on-surface transition-colors">
-              Formats
-            </Link>
-            <Link href="/changelogs" className="hover:text-on-surface transition-colors">
-              Changelogs
-            </Link>
-            <a
-              href="https://github.com/roshancodespace/ShonenX"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-on-surface transition-colors"
-            >
-              GitHub <ArrowUpRight size={12} />
-            </a>
+          <nav
+            aria-label="Primary"
+            onMouseLeave={() => setHoveredNav(null)}
+            className="hidden md:flex items-center gap-0.5 rounded-full bg-surface-low/80 backdrop-blur-md p-1 font-sans text-xs font-medium"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isPillActive = activePillKey === item.key;
+              const content = (
+                <>
+                  {isPillActive && (
+                    <motion.span
+                      layoutId="nav-pill-morph"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-surface-high -z-10"
+                    />
+                  )}
+                  <Icon
+                    size={13}
+                    className={isPillActive ? 'text-shonen-red transition-colors' : 'text-on-surface-variant transition-colors'}
+                  />
+                  <span>{item.label}</span>
+                </>
+              );
+
+              const sharedClass = `relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
+                isPillActive ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface'
+              }`;
+
+              if (item.external) {
+                return (
+                  <a
+                    key={item.key}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    onMouseEnter={() => setHoveredNav(item.key)}
+                    className={sharedClass}
+                  >
+                    {content}
+                  </a>
+                );
+              }
+
+              if (item.isLink) {
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    onMouseEnter={() => setHoveredNav(item.key)}
+                    className={sharedClass}
+                  >
+                    {content}
+                  </Link>
+                );
+              }
+
+              return (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  onMouseEnter={() => setHoveredNav(item.key)}
+                  className={sharedClass}
+                >
+                  {content}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[3px]">
             {hasAnnouncements && (
               <button
                 type="button"
                 onClick={openAnnouncements}
-                className="relative flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface hover:bg-surface-high transition-colors"
+                className="relative flex items-center justify-center w-9 h-9 rounded-l-full rounded-r-[6px] bg-surface-low/80 text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
                 aria-label="View announcements"
               >
                 <Bell size={15} />
@@ -84,14 +144,18 @@ export function Header() {
             <a
               href="/#download"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="inline-flex items-center rounded-full bg-on-surface text-surface px-5 py-2 text-xs font-semibold tracking-wide hover:bg-shonen-red hover:text-black transition-colors"
+              className={`inline-flex items-center bg-on-surface text-surface px-5 py-2 font-sans text-xs font-semibold tracking-wide hover:bg-shonen-red hover:text-black transition-colors ${
+                hasAnnouncements
+                  ? 'rounded-r-full rounded-l-[6px] md:rounded-r-full'
+                  : 'rounded-l-full rounded-r-[6px] md:rounded-full'
+              }`}
             >
               Download
             </a>
 
             <button
               type="button"
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-surface-container text-on-surface"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-r-full rounded-l-[6px] bg-surface-low/80 text-on-surface cursor-pointer"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
@@ -109,43 +173,49 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-            className="fixed inset-0 z-40 bg-surface pt-24 px-6 md:hidden flex flex-col gap-1 overflow-y-auto"
+            className="fixed inset-0 z-40 bg-surface/95 backdrop-blur-xl pt-24 px-5 md:hidden flex flex-col gap-6 overflow-y-auto"
           >
-            <a
-              href="/#features"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-4 font-display text-2xl font-semibold text-on-surface"
-            >
-              Features
-            </a>
-            <Link
-              href="/formats"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-4 font-display text-2xl font-semibold text-on-surface"
-            >
-              Formats
-            </Link>
-            <Link
-              href="/changelogs"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-4 font-display text-2xl font-semibold text-on-surface"
-            >
-              Changelogs
-            </Link>
-            <a
-              href="/#disclaimer"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="py-4 font-display text-2xl font-semibold text-on-surface"
-            >
-              Legal
-            </a>
-            <div className="flex gap-3 mt-6">
+            <div className="flex flex-col gap-[3px]">
+              <a
+                href="/#features"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-6 py-4 rounded-t-[26px] rounded-b-[6px] bg-surface-low/80 font-display text-2xl font-semibold text-on-surface flex items-center justify-between"
+              >
+                <span>Features</span>
+                <Sparkles size={18} className="text-shonen-red" />
+              </a>
+              <Link
+                href="/formats"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-6 py-4 rounded-[6px] bg-surface-low/80 font-display text-2xl font-semibold text-on-surface flex items-center justify-between"
+              >
+                <span>Formats</span>
+                <Layers size={18} className="text-shonen-red" />
+              </Link>
+              <Link
+                href="/changelogs"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-6 py-4 rounded-[6px] bg-surface-low/80 font-display text-2xl font-semibold text-on-surface flex items-center justify-between"
+              >
+                <span>Changelogs</span>
+                <History size={18} className="text-shonen-red" />
+              </Link>
+              <a
+                href="/#disclaimer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-6 py-4 rounded-t-[6px] rounded-b-[26px] bg-surface-low/80 font-display text-2xl font-semibold text-on-surface"
+              >
+                Legal
+              </a>
+            </div>
+
+            <div className="flex gap-[3px]">
               <a
                 href="https://discord.gg/uJyXZYSmH4"
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex-1 py-3 rounded-full bg-surface-container text-center text-xs font-mono uppercase text-on-surface"
+                className="flex-1 py-3.5 rounded-l-full rounded-r-[6px] bg-surface-low/80 text-center text-xs font-sans font-medium text-on-surface"
               >
                 Discord
               </a>
@@ -154,7 +224,7 @@ export function Header() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex-1 py-3 rounded-full bg-surface-container text-center text-xs font-mono uppercase text-on-surface"
+                className="flex-1 py-3.5 rounded-r-full rounded-l-[6px] bg-surface-low/80 text-center text-xs font-sans font-medium text-on-surface"
               >
                 GitHub
               </a>

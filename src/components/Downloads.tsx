@@ -21,7 +21,7 @@ interface Release {
   assets: ReleaseAsset[];
 }
 
-type OSKey = 'android' | 'windows' | 'linux';
+type OSKey = 'android' | 'ios' | 'windows' | 'macos' | 'linux';
 
 export function Downloads() {
   const { platform } = usePlatformDetect();
@@ -34,7 +34,13 @@ export function Downloads() {
   const [copiedScript, setCopiedScript] = useState(false);
 
   useEffect(() => {
-    if (platform === 'windows' || platform === 'linux' || platform === 'android') {
+    if (
+      platform === 'windows' ||
+      platform === 'linux' ||
+      platform === 'android' ||
+      platform === 'ios' ||
+      platform === 'macos'
+    ) {
       setSelectedOS(platform);
     }
   }, [platform]);
@@ -78,6 +84,19 @@ export function Downloads() {
     a => a.name.toLowerCase().endsWith('.zip') && a.name.toLowerCase().includes('linux')
   );
 
+  const iosIpa = targetRelease?.assets?.find(
+    a => a.name.toLowerCase().endsWith('.ipa')
+  );
+
+  const macDmg = targetRelease?.assets?.find(
+    a => a.name.toLowerCase().endsWith('.dmg')
+  );
+  const macZip = targetRelease?.assets?.find(
+    a =>
+      a.name.toLowerCase().endsWith('.zip') &&
+      (a.name.toLowerCase().includes('macos') || a.name.toLowerCase().includes('darwin'))
+  );
+
   const copyInstallScript = () => {
     navigator.clipboard.writeText('bash <(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)');
     setCopiedScript(true);
@@ -91,7 +110,9 @@ export function Downloads() {
 
   const platforms: { key: OSKey; label: string; icon: React.ReactNode }[] = [
     { key: 'android', label: 'Android', icon: <Smartphone size={15} /> },
+    { key: 'ios', label: 'iOS', icon: <Smartphone size={15} /> },
     { key: 'windows', label: 'Windows', icon: <Monitor size={15} /> },
+    { key: 'macos', label: 'macOS', icon: <Monitor size={15} /> },
     { key: 'linux', label: 'Linux', icon: <HardDrive size={15} /> },
   ];
 
@@ -116,7 +137,7 @@ export function Downloads() {
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-full bg-surface-low p-1 self-start md:self-auto">
+          <div className="inline-flex items-center gap-1 rounded-full bg-surface-low/70 backdrop-blur-md p-1 self-start md:self-auto">
             <button
               type="button"
               onClick={() => setUsePrerelease(false)}
@@ -189,7 +210,7 @@ export function Downloads() {
                     type="button"
                     onClick={() => setSelectedOS(p.key)}
                     className={`relative rounded-full px-5 py-2.5 text-xs font-medium inline-flex items-center gap-2 transition-colors ${
-                      isSelected ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface bg-surface-low'
+                      isSelected ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface bg-surface-low/70 backdrop-blur-md'
                     }`}
                   >
                     {isSelected && (
@@ -209,163 +230,247 @@ export function Downloads() {
               })}
             </div>
 
-            <div className="rounded-[32px] bg-surface-low p-7 md:p-12">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${selectedOS}-${usePrerelease}`}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
-                >
-                  <div className="lg:col-span-6 flex flex-col gap-3">
-                    <div className="flex items-center gap-3 font-mono text-xs text-on-surface-variant">
-                      <span className="text-shonen-red font-semibold">{currentVersion}</span>
-                      {publishedDate && <span>· {publishedDate}</span>}
-                    </div>
-
-                    {selectedOS === 'android' && (
-                      <>
-                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
-                          Android Mobile & TV
-                        </h3>
-                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
-                          Download the universal or architecture-specific APK. Most modern phones and Android TV devices use ARM64-v8a.
-                        </p>
-                      </>
-                    )}
-
-                    {selectedOS === 'windows' && (
-                      <>
-                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
-                          Windows Desktop
-                        </h3>
-                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
-                          Install natively with the setup executable or extract the portable archive anywhere.
-                        </p>
-                      </>
-                    )}
-
-                    {selectedOS === 'linux' && (
-                      <>
-                        <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
-                          Linux Native
-                        </h3>
-                        <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
-                          Run the one-line install script in your terminal or grab the compressed release bundle directly.
-                        </p>
-                      </>
-                    )}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${selectedOS}-${usePrerelease}`}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-[3px]"
+              >
+                <div className="lg:col-span-6 bg-surface-low/70 backdrop-blur-md p-7 md:p-11 rounded-t-[26px] rounded-b-[6px] lg:rounded-l-[26px] lg:rounded-r-[6px] flex flex-col justify-center gap-3">
+                  <div className="flex items-center gap-3 font-mono text-xs text-on-surface-variant">
+                    <span className="text-shonen-red font-semibold">{currentVersion}</span>
+                    {publishedDate && <span>· {publishedDate}</span>}
                   </div>
 
-                  <div className="lg:col-span-6 flex flex-col gap-3">
-                    {selectedOS === 'android' && (
-                      <>
-                        {arm64 && (
-                          <a
-                            href={arm64.browser_download_url}
-                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
-                          >
-                            <span className="inline-flex items-center gap-2.5">
-                              <Download size={16} /> ARM64-v8a (Recommended)
-                            </span>
-                            <span className="font-mono text-xs opacity-75">{getFormatSize(arm64.size)}</span>
-                          </a>
-                        )}
-                        {armv7 && (
-                          <a
-                            href={armv7.browser_download_url}
-                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              <Download size={14} /> ARMeabi-v7a
-                            </span>
-                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(armv7.size)}</span>
-                          </a>
-                        )}
-                        {x86 && (
-                          <a
-                            href={x86.browser_download_url}
-                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              <Download size={14} /> x86_64
-                            </span>
-                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(x86.size)}</span>
-                          </a>
-                        )}
-                        {androidAssets.length === 0 && (
-                          <p className="text-xs text-on-surface-variant font-mono">No Android builds in this release.</p>
-                        )}
-                      </>
-                    )}
+                  {selectedOS === 'android' && (
+                    <>
+                      <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                        Android Mobile &amp; TV
+                      </h3>
+                      <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                        Download the universal or architecture-specific APK. Most modern phones and Android TVs use ARM64-v8a—includes experimental dedicated TV mode.
+                      </p>
+                    </>
+                  )}
 
-                    {selectedOS === 'windows' && (
-                      <>
-                        {winExe && (
-                          <a
-                            href={winExe.browser_download_url}
-                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
-                          >
-                            <span className="inline-flex items-center gap-2.5">
-                              <Download size={16} /> Windows Installer (.exe)
-                            </span>
-                            <span className="font-mono text-xs opacity-75">{getFormatSize(winExe.size)}</span>
-                          </a>
-                        )}
-                        {winZip && (
-                          <a
-                            href={winZip.browser_download_url}
-                            className="w-full rounded-full bg-surface-container hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              <Download size={14} /> Portable Archive (.zip)
-                            </span>
-                            <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(winZip.size)}</span>
-                          </a>
-                        )}
-                        {!winExe && !winZip && (
-                          <p className="text-xs text-on-surface-variant font-mono">No Windows builds in this release.</p>
-                        )}
-                      </>
-                    )}
+                  {selectedOS === 'ios' && (
+                    <>
+                      <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                        iOS (Unsigned)
+                      </h3>
+                      <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                        Provided as an unsigned IPA. Sideload using AltStore, SideStore, TrollStore, or Sideloadly.
+                      </p>
+                    </>
+                  )}
 
-                    {selectedOS === 'linux' && (
-                      <>
-                        {linuxBundle && (
-                          <a
-                            href={linuxBundle.browser_download_url}
-                            className="w-full rounded-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
-                          >
-                            <span className="inline-flex items-center gap-2.5">
-                              <Download size={16} /> Linux Bundle (.zip)
-                            </span>
-                            <span className="font-mono text-xs opacity-75">{getFormatSize(linuxBundle.size)}</span>
-                          </a>
-                        )}
-                        <div className="rounded-2xl bg-surface-container p-4 flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <Terminal size={15} className="text-shonen-red shrink-0" />
-                            <code className="font-mono text-xs text-on-surface truncate">
-                              bash &lt;(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)
-                            </code>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={copyInstallScript}
-                            className="shrink-0 rounded-full bg-surface-high hover:bg-surface-highest text-on-surface px-3.5 py-1.5 font-mono text-[11px] transition-colors inline-flex items-center gap-1.5"
-                          >
-                            {copiedScript ? <Check size={12} className="text-shonen-red" /> : <Copy size={12} />}
-                            {copiedScript ? 'Copied' : 'Copy'}
-                          </button>
+                  {selectedOS === 'windows' && (
+                    <>
+                      <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                        Windows Desktop
+                      </h3>
+                      <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                        Install natively with the setup executable or extract the portable archive anywhere.
+                      </p>
+                    </>
+                  )}
+
+                  {selectedOS === 'macos' && (
+                    <>
+                      <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                        macOS Desktop
+                      </h3>
+                      <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                        Install via the DMG image or extract the macOS release archive directly to Applications.
+                      </p>
+                    </>
+                  )}
+
+                  {selectedOS === 'linux' && (
+                    <>
+                      <h3 className="font-display font-bold text-3xl md:text-5xl tracking-[-0.03em] text-on-surface">
+                        Linux Native
+                      </h3>
+                      <p className="font-sans text-sm text-on-surface-variant leading-relaxed max-w-md">
+                        Run the one-line install script in your terminal or grab the compressed release bundle directly.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                <div className="lg:col-span-6 bg-surface-low/70 backdrop-blur-md p-7 md:p-11 rounded-t-[6px] rounded-b-[26px] lg:rounded-r-[26px] lg:rounded-l-[6px] flex flex-col justify-center gap-[3px]">
+                  {selectedOS === 'android' && (
+                    <>
+                      {arm64 && (
+                        <a
+                          href={arm64.browser_download_url}
+                          className={`w-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold ${
+                            !armv7 && !x86 ? 'rounded-[22px]' : 'rounded-t-[22px] rounded-b-[6px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Download size={16} /> ARM64-v8a (Recommended)
+                          </span>
+                          <span className="font-mono text-xs opacity-75">{getFormatSize(arm64.size)}</span>
+                        </a>
+                      )}
+                      {armv7 && (
+                        <a
+                          href={armv7.browser_download_url}
+                          className={`w-full bg-surface-container/90 hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium ${
+                            !x86 ? 'rounded-t-[6px] rounded-b-[22px]' : 'rounded-[6px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Download size={14} /> ARMeabi-v7a
+                          </span>
+                          <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(armv7.size)}</span>
+                        </a>
+                      )}
+                      {x86 && (
+                        <a
+                          href={x86.browser_download_url}
+                          className="w-full rounded-t-[6px] rounded-b-[22px] bg-surface-container/90 hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Download size={14} /> x86_64
+                          </span>
+                          <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(x86.size)}</span>
+                        </a>
+                      )}
+                      {androidAssets.length === 0 && (
+                        <p className="text-xs text-on-surface-variant font-mono">No Android builds in this release.</p>
+                      )}
+                    </>
+                  )}
+
+                  {selectedOS === 'ios' && (
+                    <>
+                      {iosIpa ? (
+                        <a
+                          href={iosIpa.browser_download_url}
+                          className="w-full rounded-[22px] bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Download size={16} /> Unsigned IPA (.ipa)
+                          </span>
+                          <span className="font-mono text-xs opacity-75">{getFormatSize(iosIpa.size)}</span>
+                        </a>
+                      ) : (
+                        <p className="text-xs text-on-surface-variant font-mono">No iOS builds in this release.</p>
+                      )}
+                    </>
+                  )}
+
+                  {selectedOS === 'windows' && (
+                    <>
+                      {winExe && (
+                        <a
+                          href={winExe.browser_download_url}
+                          className={`w-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold ${
+                            winZip ? 'rounded-t-[22px] rounded-b-[6px]' : 'rounded-[22px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Download size={16} /> Windows Installer (.exe)
+                          </span>
+                          <span className="font-mono text-xs opacity-75">{getFormatSize(winExe.size)}</span>
+                        </a>
+                      )}
+                      {winZip && (
+                        <a
+                          href={winZip.browser_download_url}
+                          className={`w-full bg-surface-container/90 hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium ${
+                            winExe ? 'rounded-t-[6px] rounded-b-[22px]' : 'rounded-[22px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Download size={14} /> Portable Archive (.zip)
+                          </span>
+                          <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(winZip.size)}</span>
+                        </a>
+                      )}
+                      {!winExe && !winZip && (
+                        <p className="text-xs text-on-surface-variant font-mono">No Windows builds in this release.</p>
+                      )}
+                    </>
+                  )}
+
+                  {selectedOS === 'macos' && (
+                    <>
+                      {macDmg && (
+                        <a
+                          href={macDmg.browser_download_url}
+                          className={`w-full bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold ${
+                            macZip ? 'rounded-t-[22px] rounded-b-[6px]' : 'rounded-[22px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Download size={16} /> macOS Disk Image (.dmg)
+                          </span>
+                          <span className="font-mono text-xs opacity-75">{getFormatSize(macDmg.size)}</span>
+                        </a>
+                      )}
+                      {macZip && (
+                        <a
+                          href={macZip.browser_download_url}
+                          className={`w-full bg-surface-container/90 hover:bg-surface-high text-on-surface transition-colors px-6 py-3.5 flex items-center justify-between text-xs font-medium ${
+                            macDmg ? 'rounded-t-[6px] rounded-b-[22px]' : 'rounded-[22px]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Download size={14} /> macOS Archive (.zip)
+                          </span>
+                          <span className="font-mono text-[11px] text-on-surface-variant">{getFormatSize(macZip.size)}</span>
+                        </a>
+                      )}
+                      {!macDmg && !macZip && (
+                        <p className="text-xs text-on-surface-variant font-mono">No macOS builds in this release.</p>
+                      )}
+                    </>
+                  )}
+
+                  {selectedOS === 'linux' && (
+                    <>
+                      {linuxBundle && (
+                        <a
+                          href={linuxBundle.browser_download_url}
+                          className="w-full rounded-t-[22px] rounded-b-[6px] bg-shonen-red text-black hover:bg-on-primary-container transition-colors px-6 py-4 flex items-center justify-between text-sm font-semibold"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <Download size={16} /> Linux Bundle (.zip)
+                          </span>
+                          <span className="font-mono text-xs opacity-75">{getFormatSize(linuxBundle.size)}</span>
+                        </a>
+                      )}
+                      <div
+                        className={`bg-surface-container/90 p-4 flex items-center justify-between gap-3 ${
+                          linuxBundle ? 'rounded-t-[6px] rounded-b-[22px]' : 'rounded-[22px]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Terminal size={15} className="text-shonen-red shrink-0" />
+                          <code className="font-mono text-xs text-on-surface truncate">
+                            bash &lt;(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)
+                          </code>
                         </div>
-                      </>
-                    )}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                        <button
+                          type="button"
+                          onClick={copyInstallScript}
+                          className="shrink-0 rounded-full bg-surface-high hover:bg-surface-highest text-on-surface px-3.5 py-1.5 font-mono text-[11px] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedScript ? <Check size={12} className="text-shonen-red" /> : <Copy size={12} />}
+                          {copiedScript ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
       </div>
