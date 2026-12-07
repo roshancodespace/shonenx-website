@@ -34,12 +34,13 @@ export function Downloads() {
   const [copiedScript, setCopiedScript] = useState(false);
 
   useEffect(() => {
-    if (
+    if (platform === 'mac') {
+      setSelectedOS('macos');
+    } else if (
       platform === 'windows' ||
       platform === 'linux' ||
       platform === 'android' ||
-      platform === 'ios' ||
-      platform === 'macos'
+      platform === 'ios'
     ) {
       setSelectedOS(platform);
     }
