@@ -11,8 +11,8 @@ const faqs = [
   },
   {
     index: "02",
-    question: "Which extension engines are supported?",
-    answer: "ShonenX supports third-party extensions from Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, and Stremio. The app itself is an empty shell—users manually install and manage extensions at their own discretion.",
+    question: "How does ShonenX's extension runtime work?",
+    answer: "ShonenX is powered by our own open-source extension runtime (roshancodespace/shonenx_extension_runtime), supporting Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream extensions. The app itself is an empty shell—users manually install and manage extensions at their own discretion.",
   },
   {
     index: "03",

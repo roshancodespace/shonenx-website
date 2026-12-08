@@ -24,10 +24,10 @@ const pillars = [
   {
     index: "02",
     icon: Puzzle,
-    title: "6 Extension Engines",
+    title: "ShonenX Extension Runtime",
     description:
-      "Load third-party extensions from Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, and Stremio. ShonenX ships as a clean shell with zero pre-installed sources.",
-    items: ["Aniyomi", "Tachiyomi", "Mihon", "Kotatsu", "CloudStream", "Stremio"],
+      "Built on roshancodespace/shonenx_extension_runtime to load Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream extensions. Ships as a clean shell with zero pre-installed sources.",
+    items: ["Aniyomi", "Tachiyomi", "Mihon", "Kotatsu", "CloudStream"],
   },
   {
     index: "03",

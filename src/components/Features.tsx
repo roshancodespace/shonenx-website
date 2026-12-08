@@ -24,10 +24,11 @@ const capabilities = [
   {
     index: "02",
     icon: Puzzle,
-    title: "Extension engines.",
+    title: "ShonenX Extension Runtime.",
     description:
-      "Supports extensions from Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, and Stremio. Ships with zero pre-installed sources.",
-    meta: "Aniyomi · Mihon · CloudStream · Stremio",
+      "Powered by our own open-source shonenx_extension_runtime—supporting Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream with zero pre-installed sources.",
+    href: "https://github.com/roshancodespace/shonenx_extension_runtime",
+    linkLabel: "View runtime",
   },
   {
     index: "03",

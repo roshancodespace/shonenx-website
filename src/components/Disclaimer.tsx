@@ -20,7 +20,7 @@ const items = [
     num: "03",
     icon: Puzzle,
     title: "User Extensions",
-    body: "Third-party extensions (Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, Stremio) are installed and managed solely by users at their own discretion.",
+    body: "Third-party extensions (Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream) are installed and managed solely by users at their own discretion.",
   },
 ];
 

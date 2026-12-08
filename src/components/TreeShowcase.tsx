@@ -88,7 +88,7 @@ const bottomPanels: PanelItem[] = [
     id: 'episodes',
     index: '05',
     title: 'Episodes & Chapters',
-    caption: 'Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, and Stremio—plus offline downloads.',
+    caption: 'Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream—plus offline downloads.',
     imgSrc: 'https://res.cloudinary.com/dscoexe9l/image/upload/v1781979112/Screenshot_20260620_211235_iim4rh.jpg',
     variant: 'auto',
     radiusClass: 'rounded-t-[6px] rounded-b-[26px] md:rounded-bl-[6px] md:rounded-br-[26px]',

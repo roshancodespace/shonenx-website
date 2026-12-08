@@ -70,7 +70,7 @@ const ecosystemRows = [
     label: "Extensions",
     title: "6 supported engines.",
     description:
-      "Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream, and Stremio. Zero pre-installed sources.",
+      "Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream. Zero pre-installed sources.",
   },
   {
     icon: Palette,

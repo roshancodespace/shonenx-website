@@ -17,7 +17,6 @@ const engines = [
   { name: "Mihon", media: "Manga", note: "Modern fork sources" },
   { name: "Kotatsu", media: "Manga · Webtoons", note: "Built-in catalog bridge" },
   { name: "CloudStream", media: "Anime · TV · Movies", note: "Video provider plugins" },
-  { name: "Stremio", media: "Anime · TV · Movies", note: "Addon protocol support" },
 ];
 
 export function Compatibility() {
@@ -95,12 +94,17 @@ export function Compatibility() {
                   <Puzzle size={13} />
                 </span>
                 <span className="font-display font-semibold text-base text-on-surface">
-                  6 Extension Engines
+                  5 Extension Engines
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-on-surface-variant">
-                Zero pre-installed sources
-              </span>
+              <a
+                href="https://github.com/roshancodespace/shonenx_extension_runtime"
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[11px] text-on-surface-variant hover:text-shonen-red transition-colors"
+              >
+                shonenx_extension_runtime
+              </a>
             </div>
 
             {engines.map((e, idx) => {

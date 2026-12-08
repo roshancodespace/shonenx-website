@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from "next/fon
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { Announcements } from "../components/Announcements";
+import { AdSupportPrompt } from "../components/AdSupportPrompt";
 import "../index.css";
 
 const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" });
@@ -22,9 +23,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        {/* <script data-cfasync="false" src="//d7oc8z3lu6svo.cloudfront.net/?lzcod=1737853"></script> */}
-      </head>
       <body className={`${plusJakarta.variable} ${bricolage.variable} ${jetbrainsMono.variable} min-h-screen bg-surface text-on-surface font-sans selection:bg-shonen-red selection:text-black antialiased flex flex-col`}>
         <div
           aria-hidden="true"
@@ -37,6 +35,7 @@ export default function RootLayout({
         <Header />
         <main className="flex-1 pt-20">
           <Announcements />
+          <AdSupportPrompt />
           {children}
         </main>
         <Footer />
