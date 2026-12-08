@@ -77,7 +77,7 @@ export function AdSupportPrompt() {
                   Sorry for asking—support ShonenX?
                 </h3>
                 <p className="font-sans text-xs text-on-surface-variant leading-relaxed mt-1">
-                  ShonenX is solo-developed and free forever, so we have to cover hosting and build costs. Enabling website ads helps keep it going, though they can be annoying.
+                  ShonenX is solo-developed in my free time and free forever. Enabling website ads is a small way to support development, though they can be annoying.
                 </p>
               </div>
 
