@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ArrowDown } from 'lucide-react';
 import { useTotalDownloads } from '../hooks/useTotalDownloads';
 import { ShonenXIcon } from './ShonenXIcon';
+import { SUPPORTED_TRACKERS } from './BrandIcons';
 
 export function Hero() {
   const shouldReduceMotion = useReducedMotion();
@@ -64,9 +65,33 @@ export function Hero() {
             transition={{ duration: 0.45, delay: 0.08, ease: [0.2, 0, 0, 1] }}
             className="mt-10 md:mt-12 flex flex-col md:flex-row md:items-end justify-between gap-8"
           >
-            <p className="font-sans text-base md:text-lg text-on-surface-variant leading-relaxed max-w-md">
-              An uncluttered, open-source anime and manga client. Zero ads, zero telemetry, synced across AniList, MAL, Kitsu, Simkl, and Trakt.
-            </p>
+            <div className="flex flex-col gap-4 max-w-md">
+              <p className="font-sans text-base md:text-lg text-on-surface-variant leading-relaxed">
+                Open-source anime &amp; manga client. Zero ads, zero telemetry.
+              </p>
+              <a
+                href="#compatibility"
+                aria-label="Supported trackers: AniList, MyAnimeList, Kitsu, Simkl, Trakt"
+                className="inline-flex items-center gap-2 self-start rounded-full bg-surface-low/80 hover:bg-surface-container/90 backdrop-blur-md border border-white/[0.06] px-3.5 py-2 transition-colors group"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant pr-1">
+                  Syncs with
+                </span>
+                <span className="flex items-center gap-2.5">
+                  {SUPPORTED_TRACKERS.map(({ id, name, Icon }) => (
+                    <motion.span
+                      key={id}
+                      title={name}
+                      whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.12 }}
+                      transition={{ duration: 0.16 }}
+                      className="text-on-surface-variant group-hover:text-on-surface transition-colors flex items-center"
+                    >
+                      <Icon size={15} />
+                    </motion.span>
+                  ))}
+                </span>
+              </a>
+            </div>
 
             <div className="inline-flex items-center gap-[3px] self-start md:self-auto">
               <motion.a

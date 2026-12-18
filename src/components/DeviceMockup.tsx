@@ -10,6 +10,7 @@ interface DeviceMockupProps {
   title?: string;
   className?: string;
   imgClassName?: string;
+  priority?: boolean;
 }
 
 export function DeviceMockup({
@@ -19,6 +20,7 @@ export function DeviceMockup({
   title,
   className = '',
   imgClassName = '',
+  priority = false,
 }: DeviceMockupProps) {
   const [detected, setDetected] = useState<'mobile' | 'desktop' | null>(null);
   const [hasError, setHasError] = useState(false);
@@ -64,6 +66,9 @@ export function DeviceMockup({
             <img
               src={src}
               alt={alt}
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={priority ? 'high' : 'auto'}
               onLoad={handleLoad}
               onError={() => setHasError(true)}
               referrerPolicy="no-referrer"
@@ -90,6 +95,9 @@ export function DeviceMockup({
           <img
             src={src}
             alt={alt}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={priority ? 'high' : 'auto'}
             onLoad={handleLoad}
             onError={() => setHasError(true)}
             referrerPolicy="no-referrer"

@@ -314,6 +314,7 @@ export function TreeShowcase() {
                     alt={`${activeView.title}${osSuffix}`}
                     title={activeView.title}
                     variant={activeView.variant ?? 'auto'}
+                    priority
                     className="max-w-[88vw]"
                     imgClassName="max-h-[76vh] w-auto object-contain"
                   />

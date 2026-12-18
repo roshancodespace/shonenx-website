@@ -8,19 +8,19 @@ const items = [
     num: "01",
     icon: ServerOff,
     title: "Service Nature",
-    body: "ShonenX does not host, upload, or own any media. It is strictly a frontend client—we operate zero media servers.",
+    body: "Frontend client only. Hosts zero media and runs zero media servers.",
   },
   {
     num: "02",
     icon: Globe,
     title: "APIs & Metadata",
-    body: "Covers, synopses, and schedules are fetched directly from public APIs including AniList, MyAnimeList, Kitsu, Simkl, and Trakt.",
+    body: "Covers, synopses, and schedules come directly from your connected public tracker APIs.",
   },
   {
     num: "03",
     icon: Puzzle,
     title: "User Extensions",
-    body: "Third-party extensions (Aniyomi, Tachiyomi, Mihon, Kotatsu, CloudStream) are installed and managed solely by users at their own discretion.",
+    body: "Third-party extensions are installed and managed solely by users at their own discretion.",
   },
 ];
 

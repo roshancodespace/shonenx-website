@@ -39,6 +39,32 @@ export function Header() {
 
   return (
     <>
+      {/* Progressive layered fading blur kept outside the opacity-animated header to prevent snap-in */}
+      <motion.div
+        aria-hidden="true"
+        variants={{
+          visible: { y: 0 },
+          hidden: { y: "-100%" },
+        }}
+        initial="visible"
+        animate={hidden ? "hidden" : "visible"}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none fixed inset-x-0 top-0 h-28 z-[45] will-change-transform"
+      >
+        <div className="sx-blur-layer sx-blur-1" />
+        <div className="sx-blur-layer sx-blur-2" />
+        <div className="sx-blur-layer sx-blur-3" />
+        <div className="sx-blur-layer sx-blur-4" />
+        <div className="sx-blur-layer sx-blur-5" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(6,6,8,0.58) 0%, rgba(6,6,8,0.22) 48%, transparent 100%)',
+          }}
+        />
+      </motion.div>
+
       <motion.header
         variants={{
           visible: { y: 0, opacity: 1 },
@@ -46,10 +72,10 @@ export function Header() {
         }}
         initial="visible"
         animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl focus-within:!translate-y-0 focus-within:!opacity-100"
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 right-0 z-50 focus-within:!translate-y-0 focus-within:!opacity-100"
       >
-        <div className="max-w-[1440px] mx-auto px-5 md:px-12 h-16 flex items-center justify-between">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-5 md:px-12 h-16 flex items-center justify-between">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}

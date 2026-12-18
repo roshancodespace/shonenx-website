@@ -7,22 +7,22 @@ const faqs = [
   {
     index: "01",
     question: "What exactly is ShonenX?",
-    answer: "ShonenX is a minimalist, open-source client for tracking, reading, and watching anime and manga. It acts as a unified dashboard with multi-tracker linking across AniList, MyAnimeList, Kitsu, Simkl, and Trakt, and ships with no content or sources out of the box.",
+    answer: "An open-source client for tracking, reading, and watching anime and manga. Connects multiple trackers with Auto-Link and ships with zero content out of the box.",
   },
   {
     index: "02",
-    question: "How does ShonenX's extension runtime work?",
-    answer: "ShonenX is powered by our own open-source extension runtime (roshancodespace/shonenx_extension_runtime), supporting Aniyomi, Tachiyomi, Mihon, Kotatsu, and CloudStream extensions. The app itself is an empty shell—users manually install and manage extensions at their own discretion.",
+    question: "How does the extension runtime work?",
+    answer: "Powered by shonenx_extension_runtime. The app ships empty—users install and manage third-party extensions at their own discretion.",
   },
   {
     index: "03",
     question: "Can I fork or modify the source code?",
-    answer: "Yes. ShonenX is licensed under GNU GPL-3.0. You are free to inspect, fork, and compile the code yourself, provided you follow the repository's licensing terms.",
+    answer: "Yes. Licensed under GNU GPL-3.0—inspect, fork, and build it freely under the license terms.",
   },
   {
     index: "04",
     question: "Is there any telemetry or tracking?",
-    answer: "Zero. We do not collect usage analytics, personal data, or serve ads. Your synced progress stays strictly between your device and the tracking platforms you connect.",
+    answer: "Zero analytics, personal data collection, or ads. Sync stays strictly between your device and your connected trackers.",
   },
 ];
 

@@ -99,7 +99,7 @@ export function Downloads() {
   );
 
   const copyInstallScript = () => {
-    navigator.clipboard.writeText('bash <(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)');
+    navigator.clipboard.writeText('bash <(curl -fsSL https://raw.githubusercontent.com/roshancodespace/ShonenX/main/install.sh)');
     setCopiedScript(true);
     setTimeout(() => setCopiedScript(false), 2000);
   };
@@ -455,7 +455,7 @@ export function Downloads() {
                         <div className="flex items-center gap-3 min-w-0">
                           <Terminal size={15} className="text-shonen-red shrink-0" />
                           <code className="font-mono text-xs text-on-surface truncate">
-                            bash &lt;(curl -fsSL https://raw.githubusercontent.com/Darkx-dev/ShonenX/main/install.sh)
+                            bash &lt;(curl -fsSL https://raw.githubusercontent.com/roshancodespace/ShonenX/main/install.sh)
                           </code>
                         </div>
                         <button
