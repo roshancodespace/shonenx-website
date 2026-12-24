@@ -5,9 +5,9 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes to stay well under API rate l
 
 const inFlight = new Map<string, Promise<any>>();
 
-export async function fetchWithCache(url: string, options?: RequestInit) {
-  const cacheKey = `${CACHE_PREFIX}${url}`;
-  let staleData: any = null;
+export async function loadWithCache<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const cacheKey = `${CACHE_PREFIX}${key}`;
+  let staleData: T | null = null;
 
   try {
     const cachedItem = localStorage.getItem(cacheKey);
@@ -22,17 +22,13 @@ export async function fetchWithCache(url: string, options?: RequestInit) {
     console.warn('Cache parsing error:', error);
   }
 
-  // Deduplicate concurrent requests for the same URL (e.g. Hero + Downloads)
+  // Deduplicate concurrent requests for the same cache key
   const existing = inFlight.get(cacheKey);
   if (existing) return existing;
 
   const promise = (async () => {
     try {
-      const response = await fetch(url, options);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
+      const data = await Promise.resolve().then(load);
       try {
         localStorage.setItem(
           cacheKey,
@@ -55,4 +51,14 @@ export async function fetchWithCache(url: string, options?: RequestInit) {
 
   inFlight.set(cacheKey, promise);
   return promise;
+}
+
+export function fetchWithCache(url: string, options?: RequestInit) {
+  return loadWithCache(url, async () => {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response.json();
+  });
 }
