@@ -130,6 +130,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preload" as="image" href="/bg-mesh.webp" type="image/webp" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://api.github.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
@@ -140,27 +141,8 @@ export default function RootLayout({
         />
       </head>
       <body className={`${plusJakarta.variable} ${bricolage.variable} ${jetbrainsMono.variable} min-h-screen bg-surface text-on-surface font-sans selection:bg-shonen-red selection:text-black antialiased flex flex-col`}>
-        {/* Zen-inspired seamless low-key monochrome mesh gradient (pure CSS, zero blur cost) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 bg-[#060608]"
-          style={{
-            background: [
-              'radial-gradient(ellipse 75% 52% at 50% 4%, rgba(255,255,255,0.105), rgba(255,255,255,0.03) 40%, transparent 72%)',
-              'radial-gradient(ellipse 62% 48% at 16% 32%, rgba(214,218,230,0.068), transparent 72%)',
-              'radial-gradient(ellipse 66% 52% at 84% 26%, rgba(226,228,238,0.058), transparent 74%)',
-              'radial-gradient(ellipse 70% 56% at 76% 86%, rgba(196,202,218,0.082), transparent 72%)',
-              'radial-gradient(ellipse 64% 50% at 18% 84%, rgba(240,240,246,0.058), transparent 70%)',
-              'radial-gradient(ellipse 58% 40% at 48% 54%, rgba(220,222,232,0.048), transparent 74%)',
-              'radial-gradient(ellipse 100% 90% at 50% 50%, transparent 40%, rgba(0,0,0,0.58) 100%)',
-            ].join(', '),
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40 opacity-[0.105] bg-noise-overlay mix-blend-soft-light"
-        />
-        {/* Subtle bottom progressive fading blur overlay */}
+        <div aria-hidden="true" className="sx-mesh-bg" />
+        <div aria-hidden="true" className="sx-noise-overlay" />
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 bottom-0 h-20 md:h-24 z-[35] rotate-180"

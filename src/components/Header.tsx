@@ -199,7 +199,7 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-            className="fixed inset-0 z-40 bg-surface/95 backdrop-blur-xl pt-24 px-5 md:hidden flex flex-col gap-6 overflow-y-auto"
+            className="fixed inset-0 z-40 bg-surface/95 pt-24 px-5 md:hidden flex flex-col gap-6 overflow-y-auto"
           >
             <div className="flex flex-col gap-[3px]">
               <a

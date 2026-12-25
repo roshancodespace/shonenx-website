@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 const ease = [0.2, 0, 0, 1] as const;
@@ -25,20 +25,57 @@ export function SpotlightTile({
   children,
 }: SpotlightTileProps) {
   const ref = useRef<HTMLElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointRef = useRef<{ x: number; y: number } | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const nextId = useRef(0);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || shouldReduceMotion) return;
     const el = ref.current;
-    if (!el || shouldReduceMotion) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    el.style.setProperty('--spotlight-opacity', '1');
+    if (!el) return;
+    rectRef.current = el.getBoundingClientRect();
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || shouldReduceMotion) return;
+    const el = ref.current;
+    if (!el) return;
+    if (!rectRef.current) {
+      rectRef.current = el.getBoundingClientRect();
+    }
+    pointRef.current = {
+      x: e.clientX - rectRef.current.left,
+      y: e.clientY - rectRef.current.top,
+    };
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const point = pointRef.current;
+      const node = ref.current;
+      if (!point || !node) return;
+      node.style.setProperty('--mx', `${point.x}px`);
+      node.style.setProperty('--my', `${point.y}px`);
+      node.style.setProperty('--spotlight-opacity', '1');
+    });
   };
 
   const handlePointerLeave = () => {
+    rectRef.current = null;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     const el = ref.current;
     if (!el) return;
     el.style.setProperty('--spotlight-opacity', '0');
@@ -63,6 +100,7 @@ export function SpotlightTile({
     <motion.article
       ref={ref}
       id={id}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onPointerDown={handlePointerDown}

@@ -170,7 +170,7 @@ export function TreeShowcase() {
       >
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute w-64 h-64 rounded-full blur-2xl ${panel.glowClass}`}
+          className={`pointer-events-none absolute w-72 h-72 rounded-full sx-panel-glow ${panel.glowClass}`}
         />
 
         <div
