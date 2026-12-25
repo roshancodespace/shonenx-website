@@ -68,6 +68,7 @@ body {
   inset: 0;
   z-index: 40;
   pointer-events: none;
+  opacity: 0.08;
   background-image: url("/bg-noise.png");
   background-repeat: repeat;
   background-size: 128px 128px;
